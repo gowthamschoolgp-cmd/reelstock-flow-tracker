@@ -8,10 +8,30 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 import { useEffect, type ReactNode } from "react";
+
+import { Toaster } from "@/components/ui/sonner";
+import { lovable } from "@/integrations/lovable-client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+
+const getClientSessionFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getRequest, setResponseHeader } = await import("@tanstack/react-start/server");
+  const { lovable: lovableServer } = await import("@/integrations/lovable.server");
+  setResponseHeader("Cache-Control", "private, no-store");
+  const request = getRequest();
+  return request ? lovableServer.auth.getClientSession({ request }) : null;
+});
+
+// Applies the saved theme before the page paints, so dark mode never flashes light.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()`;
+
+const APP_NAME = "GOWTHAM ENTERPRISES";
+const APP_DESCRIPTION =
+  "Paper reel stock, production, packing and delivery tracking for the GOWTHAM ENTERPRISES paper cup factory.";
 
 function NotFoundComponent() {
   return (
@@ -81,14 +101,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: APP_NAME },
+      { name: "description", content: APP_DESCRIPTION },
+      { name: "author", content: APP_NAME },
+      { property: "og:title", content: APP_NAME },
+      { property: "og:description", content: APP_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -96,7 +115,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap",
+      },
     ],
+    scripts: [{ children: themeScript }],
+  }),
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  beforeLoad: async () => ({
+    session: await getClientSessionFn().catch((error) => {
+      console.error("Failed to load the session", error);
+      return null;
+    }),
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -106,7 +139,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -119,12 +152,15 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, session } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthSessionProvider client={lovable.auth} session={session}>
+        <Outlet />
+        <Toaster position="top-center" richColors />
+      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

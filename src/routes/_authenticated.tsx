@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect, useLocation, useRouter } from "@tanstack/react-router";
-import { Boxes, Factory, LogOut, PackageCheck, PackagePlus, Truck, UserCog, Users } from "lucide-react";
+import { Factory, LogOut, PackagePlus, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { LoadError } from "@/components/factory-ui";
@@ -26,13 +26,10 @@ export const Route = createFileRoute("/_authenticated")({
   component: AppLayout,
 });
 
+// Packing, Delivery, Stock and Team pages are not built yet (see roadmap.md); add them here with their routes.
 const NAV = [
   { to: "/stock-in", label: "Add reel", icon: PackagePlus, adminOnly: false },
   { to: "/production", label: "Production", icon: Factory, adminOnly: false },
-  { to: "/packing", label: "Packing", icon: PackageCheck, adminOnly: false },
-  { to: "/delivery", label: "Delivery", icon: Truck, adminOnly: true },
-  { to: "/stock", label: "Stock", icon: Boxes, adminOnly: true },
-  { to: "/team", label: "Team", icon: Users, adminOnly: true },
 ] as const;
 
 function AccountMenu() {

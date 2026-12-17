@@ -40,11 +40,26 @@ function StockIn() {
     const weight = Number(form.weight);
     const cm = Number(form.cm);
     const reelNo = form.reel_no.trim().toUpperCase();
-    if (!reelNo || reelNo.length > 50) return toast.error("Enter the reel number.");
-    if (!company) return toast.error("Choose the paper reel company.");
-    if (!form.size.trim() || form.size.trim().length > 50) return toast.error("Enter the size.");
-    if (!(weight > 0)) return toast.error("Enter the weight in kg.");
-    if (!(cm > 0)) return toast.error("Enter the cm.");
+    if (!reelNo || reelNo.length > 50) {
+      toast.error("Enter the reel number.");
+      return;
+    }
+    if (!company) {
+      toast.error("Choose the paper reel company.");
+      return;
+    }
+    if (!form.size.trim() || form.size.trim().length > 50) {
+      toast.error("Enter the size.");
+      return;
+    }
+    if (!(weight > 0)) {
+      toast.error("Enter the weight in kg.");
+      return;
+    }
+    if (!(cm > 0)) {
+      toast.error("Enter the cm.");
+      return;
+    }
     const reel: NewReel = { reel_no: reelNo, company, size: form.size.trim(), weight_kg: weight, cm };
     addReel.mutate(reel, {
       onSuccess: () => {

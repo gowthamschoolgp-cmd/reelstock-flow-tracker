@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -49,8 +49,14 @@ function Production() {
   const begin = (e: React.FormEvent) => {
     e.preventDefault();
     const mlSize = Number(ml);
-    if (!dieNo.trim()) return toast.error("Enter the die number.");
-    if (!Number.isInteger(mlSize) || mlSize <= 0) return toast.error("Enter the ml size, for example 50 or 200.");
+    if (!dieNo.trim()) {
+      toast.error("Enter the die number.");
+      return;
+    }
+    if (!Number.isInteger(mlSize) || mlSize <= 0) {
+      toast.error("Enter the ml size, for example 50 or 200.");
+      return;
+    }
     start.mutate(
       { reel_no: reelNo, die_no: dieNo.trim(), ml_size: mlSize },
       {
@@ -149,11 +155,7 @@ function Production() {
                   </Button>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Production on this reel is completed. It is now in{" "}
-                    <Link to="/packing" className="font-semibold text-primary underline-offset-4 hover:underline">
-                      Packing
-                    </Link>
-                    .
+                    Production on this reel is completed. It is ready for packing.
                   </p>
                 )}
               </div>
